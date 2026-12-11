@@ -155,6 +155,12 @@ public final class TailwindOrder {
     return out.toString();
   }
 
+  /** True when every class in the whitespace-separated list is one Tailwind would generate CSS for. */
+  public boolean recognisesAll(String classList) {
+    for (String c : WHITESPACE.split(classList.trim())) if (candidate(c) == null) return false;
+    return true;
+  }
+
   private int compareItems(String a, Candidate ca, String b, Candidate cb) {
     boolean ea = a.equals("...") || a.equals(ELLIPSIS), eb = b.equals("...") || b.equals(ELLIPSIS);
     if (ea || eb) return ea == eb ? 0 : ea ? 1 : -1;

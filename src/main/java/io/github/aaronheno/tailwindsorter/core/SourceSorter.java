@@ -18,6 +18,8 @@ public final class SourceSorter {
   private static final Pattern APPLY = Pattern.compile("(?<![\\w@-])@apply(?=\\s)");
   private static final Pattern IMPORTANT = Pattern.compile("\\s+!important\\s*$");
   private static final Pattern DIRECTIVE = Pattern.compile("(?:^|\\s)@[A-Za-z_]\\w*\\s*\\(");
+  private static final Pattern VARIABLE = Pattern.compile("\\$[A-Za-z_(]");
+  private static final String QUOTES = "'\"`";
 
   private SourceSorter() {}
 
@@ -65,8 +67,11 @@ public final class SourceSorter {
   /** Like the Prettier plugin: a trailing !important stays last, the rest is sorted. */
   private static String sortApply(TailwindOrder order, String params) {
     Matcher imp = IMPORTANT.matcher(params);
-    if (!imp.find()) return order.sortClassList(params);
-    return order.sortClassList(params.substring(0, imp.start())) + " !important";
+    boolean important = imp.find();
+    String list = important ? params.substring(0, imp.start()) : params;
+    // "@apply" in a comment, a string or prose runs on into code or words: only sort lists Tailwind knows in full.
+    if (!order.recognisesAll(list)) return params;
+    return order.sortClassList(list) + (important ? " !important" : "");
   }
 
   /**
@@ -74,12 +79,18 @@ public final class SourceSorter {
    * Svelte/Astro {expr}; '<' covers <% %> and <? ?>. An '@' token is only Tailwind when it is
    * {@code @container...} or carries a variant colon ({@code @md:flex}); anything else starting
    * with '@' is a Blade directive ({@code @if(}, {@code @class(}) or Razor code ({@code @Model.Css}).
+   * A '$' before a letter, '_' or '(' anywhere in the value is a brace-less variable (PHP, Kotlin, Groovy, Perl) or a
+   * shell substitution, as is a token starting with '$' ($1). A real class holding such text (content-['$USD']) is
+   * left unsorted too, which is safe.
    */
   static boolean isTemplated(String v) {
     if (v.indexOf('{') >= 0 || v.indexOf('}') >= 0 || v.indexOf('<') >= 0) return true;
-    if (DIRECTIVE.matcher(v).find()) return true;
+    if (DIRECTIVE.matcher(v).find() || VARIABLE.matcher(v).find()) return true;
     for (String token : v.trim().split("\\s+")) {
       if (token.startsWith("@") && !token.startsWith("@container") && token.indexOf(':') < 0) return true;
+      if (token.startsWith("$")) return true;
+      // Code that builds the attribute, such as '<i class="' + cls + '">': no class starts or ends with a quote.
+      if (!token.isEmpty() && (QUOTES.indexOf(token.charAt(0)) >= 0 || QUOTES.indexOf(token.charAt(token.length() - 1)) >= 0)) return true;
     }
     return false;
   }

@@ -48,8 +48,44 @@ public class SourceSorterTest {
   @Test
   public void templatedValuesAreSkipped() {
     for (String v : List.of("p-4 {{ $x }} flex", "p-4 {% if a %}x{% endif %} flex", "<%= c %> p-4 flex", "<?= $c ?> p-4 flex",
-        "p-4 ${x} flex", "p-4 #{x} flex", "@if($a) p-4 @endif flex", "@class(['p-4']) flex", "p-4 @Model.Css flex")) {
+        "p-4 ${x} flex", "p-4 #{x} flex", "@if($a) p-4 @endif flex", "@class(['p-4']) flex", "p-4 @Model.Css flex",
+        "p-4 $cls flex", "p-4 flex $active", "p-4 text-$color flex", "p-4 hover:$x flex", "p-4 [&_$x]:p-1 flex")) {
       assertEquals(v, List.of(), SourceSorter.edits("<div class=\"" + v + "\"></div>"));
+    }
+  }
+
+  @Test
+  public void shellCommandSubstitutionIsLeftAlone() {
+    for (String span : List.of("<span class=\"font-bold text-$(color_of \"$s\")\">", "<span class=\"badge text-$(color_of \"$s\")\">",
+        "<span class=\"p-4 x-$(pick p-4 p-2) flex\">")) {
+      String text = "cat <<EOF\n" + span + "x</span>\nEOF\n";
+      assertEquals(text, List.of(), SourceSorter.edits(text));
+    }
+  }
+
+  @Test
+  public void dollarSignsThatAreNotVariablesStillSort() {
+    assertEquals("<div class=\"flex p-4 before:content-['$']\">", apply("<div class=\"p-4 before:content-['$'] flex\">"));
+    assertEquals("<div class=\"p-4\\$ flex\">", apply("<div class=\"flex p-4\\$\">")); // not a Tailwind class: goes first
+  }
+
+  @Test
+  public void textAfterApplyThatIsNotAClassListIsLeftAlone() {
+    for (String text : List.of(
+        "// Tailwind's @apply is not used here\nconst base = 1;\n",
+        "const msg = \"use @apply flex p-4 hidden here\";\n",
+        ".a {\n  /* we used to @apply p-4 here */\n  color: red;\n}\n",
+        "Use @apply sparingly.\nIt hides the utilities\nfrom readers\n",
+        ".btn\n  @apply p-4 flex\n  color: red\n")) {
+      assertEquals(text, List.of(), SourceSorter.edits(text));
+    }
+    assertEquals(".btn {\n  @apply flex p-4;\n}", apply(".btn {\n  @apply p-4\n    flex;\n}"));
+  }
+
+  @Test
+  public void codeThatBuildsAClassAttributeIsLeftAlone() {
+    for (String text : List.of("s = '<i class=\"' + hidden + '\">';\n", "html = ' class=\"'  # open\nx = \"foo\"\n")) {
+      assertEquals(text, List.of(), SourceSorter.edits(text));
     }
   }
 

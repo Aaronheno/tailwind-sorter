@@ -7,13 +7,14 @@
     produces, without Node.js, Prettier or any project setup. It changes class lists and nothing else: indentation,
     quotes and the rest of your code stay as they are.</p>
     <p>Press <b>Alt+Shift+T</b>, or choose <b>Code | Sort Tailwind Classes</b>, to sort the current file. Select some
-    code first to sort only the selection.</p>
+    code first to sort only the class lists inside the selection.</p>
     <ul>
       <li>Sorts <code>class="..."</code> and <code>className="..."</code> values and <code>@apply</code> lists.</li>
       <li>Works in any file type and any JetBrains IDE: HTML, JSX and TSX, Vue, Blade, ERB, Razor, Twig, CSS and more.</li>
       <li>Understands variants, arbitrary values, opacity modifiers, negative values and the important flag.</li>
       <li>Classes that are not Tailwind utilities stay first, in their original order. Repeated utilities are removed.</li>
-      <li>Class lists that contain template expressions are left untouched.</li>
+      <li>Class lists that contain template expressions, such as <code>{{ }}</code>, <code>&lt;% %&gt;</code> or a
+      <code>$variable</code>, are left untouched, and so are <code>@apply</code> lists with a class it does not know.</li>
     </ul>
     <p>The order follows Tailwind CSS v4 with its default theme. Names from your own theme, such as
     <code>bg-brand-500</code>, are placed where that kind of utility belongs. Project settings such as a class prefix
@@ -21,6 +22,13 @@
     <p>A simple formatter for people who want sorted classes without running Prettier.</p>
   ]]></description>
   <change-notes><![CDATA[
+    <p>0.1.1:</p>
+    <ul>
+      <li>Class lists with a template variable written without braces, such as <code>$cls</code>, are left untouched.</li>
+      <li>An <code>@apply</code> list is sorted only when the plugin knows every class in it, so words after
+      <code>@apply</code> in comments, strings or prose are no longer rearranged.</li>
+      <li>Code that builds a class attribute out of quoted string pieces is no longer rearranged.</li>
+    </ul>
     <p>0.1.0: first release. Sort the current file or selection.</p>
   ]]></change-notes>
   <depends>com.intellij.modules.platform</depends>

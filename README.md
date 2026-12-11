@@ -3,7 +3,7 @@
 A plugin for JetBrains IDEs (IntelliJ IDEA, WebStorm, PhpStorm, PyCharm, Rider and the rest, 2025.2 and newer) that sorts Tailwind CSS classes into the official recommended order.
 
 - Sorts `class="..."`, `className="..."` and `@apply` lists.
-- Whole file, or only the selected lines.
+- Whole file, or only the class lists inside the selection.
 - **Code | Sort Tailwind Classes**, the editor context menu, or `Alt+Shift+T`.
 - Works offline. No Node.js, no Prettier, no project setup.
 - One undo step restores the file.
@@ -11,7 +11,8 @@ A plugin for JetBrains IDEs (IntelliJ IDEA, WebStorm, PhpStorm, PyCharm, Rider a
 ## What it does not do
 
 - It does not read your `tailwind.config` or `@theme`. Custom theme names such as `bg-primary` are sorted as if your theme defines them.
-- It leaves class lists that contain template expressions (`{{ }}`, `{ }`, `<% %>`, Blade directives) untouched.
+- It leaves class lists that contain template expressions (`{{ }}`, `{ }`, `<% %>`, `<?= ?>`, a `$variable`, Blade directives, Razor `@` code) untouched.
+- It leaves an `@apply` list untouched when one of its classes is not a Tailwind utility it knows (for example a custom `@utility`), so text after `@apply` in comments, strings or prose is left alone unless it is made only of Tailwind classes.
 - It does not sort inside `clsx()`, `cn()` or other function calls, and it does not run on save.
 
 ## Order
