@@ -1,0 +1,37 @@
+<idea-plugin>
+  <id>io.github.aaronheno.tailwindsorter</id>
+  <name>Class Sorter &amp; Formatter for Tailwind CSS</name>
+  <vendor>Aaronheno</vendor>
+  <description><![CDATA[
+    <p>Sorts Tailwind CSS classes into the order the Tailwind team recommends: the same order the official Prettier plugin
+    produces, without Node.js, Prettier or any project setup. It changes class lists and nothing else: indentation,
+    quotes and the rest of your code stay as they are.</p>
+    <p>Press <b>Alt+Shift+T</b>, or choose <b>Code | Sort Tailwind Classes</b>, to sort the current file. Select some
+    code first to sort only the selection.</p>
+    <ul>
+      <li>Sorts <code>class="..."</code> and <code>className="..."</code> values and <code>@apply</code> lists.</li>
+      <li>Works in any file type and any JetBrains IDE: HTML, JSX and TSX, Vue, Blade, ERB, Razor, Twig, CSS and more.</li>
+      <li>Understands variants, arbitrary values, opacity modifiers, negative values and the important flag.</li>
+      <li>Classes that are not Tailwind utilities stay first, in their original order. Repeated utilities are removed.</li>
+      <li>Class lists that contain template expressions are left untouched.</li>
+    </ul>
+    <p>The order follows Tailwind CSS v4 with its default theme. Names from your own theme, such as
+    <code>bg-brand-500</code>, are placed where that kind of utility belongs. Project settings such as a class prefix
+    or custom utilities are not read yet.</p>
+    <p>A simple formatter for people who want sorted classes without running Prettier.</p>
+  ]]></description>
+  <change-notes><![CDATA[
+    <p>0.1.0: first release. Sort the current file or selection.</p>
+  ]]></change-notes>
+  <depends>com.intellij.modules.platform</depends>
+  <actions>
+    <action id="TailwindSorter.Sort"
+            class="io.github.aaronheno.tailwindsorter.SortClassesAction"
+            text="Sort Tailwind Classes"
+            description="Sort Tailwind CSS classes in this file or selection into the recommended order">
+      <add-to-group group-id="CodeMenu" anchor="last"/>
+      <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+      <keyboard-shortcut keymap="$default" first-keystroke="alt shift T"/>
+    </action>
+  </actions>
+</idea-plugin>
