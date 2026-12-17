@@ -8,6 +8,10 @@ A plugin for JetBrains IDEs (IntelliJ IDEA, WebStorm, PhpStorm, PyCharm, Rider a
 - Works offline. No Node.js, no Prettier, no project setup.
 - One undo step restores the file.
 
+## Install
+
+In the IDE: **Settings | Plugins | Marketplace**, search for "Class Sorter & Formatter for Tailwind CSS" and press Install. The plugin's page is on the [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37269-class-sorter--formatter-for-tailwind-css).
+
 ## What it does not do
 
 - It does not read your `tailwind.config` or `@theme`. Custom theme names such as `bg-primary` are sorted as if your theme defines them.
